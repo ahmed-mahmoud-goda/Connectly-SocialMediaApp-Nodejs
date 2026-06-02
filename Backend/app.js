@@ -9,6 +9,7 @@ const customError = require('./utils/customError.js');
 const globalErrorHandler = require('./controllers/errorController.js')
 const authRouter = require("./routes/authRoutes.js");
 const userRouter = require("./routes/userRoutes.js");
+const postRouter = require("./routes/postRoutes.js");
 
 const app = express();
 
@@ -32,7 +33,9 @@ app.use(globalErrorHandler);
 
 
 app.use("/api/v1/auth",authRouter);
-app.use("/api/v1/user",userRouter)
+app.use("/api/v1/users",userRouter);
+app.use("/api/v1/posts",postRouter);
+
 app.use((req,res,next)=>{
     const err = new CustomError(`URL: ${req.originalUrl} is not found`,404);
     next(err);

@@ -20,3 +20,5 @@ router.route('/:id')
 
 router.route('/:id/follow')
         .post(protect, toggleFollow);
+
+module.exports = router;

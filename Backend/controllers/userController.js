@@ -117,7 +117,32 @@ const toggleFollow = asyncErrorHandler(async (req, res, next) => {
 });
 
 const deleteUser = asyncErrorHandler(async (req, res, next) => {
-  await User.findByIdAndDelete(req.user.id);
+  const userId = req.user.id;
+
+  const posts = await Post.find({ user: userId });
+  for (const post of posts) {
+    if (post.image.publicId) {
+      await cloudinary.uploader.destroy(post.image.publicId);
+    }
+    await Comment.deleteMany({ post: post._id });
+  }
+  await Post.deleteMany({ user: userId });
+
+  await User.updateMany(
+    { followers: userId },
+    { $pull: { followers: userId } },
+  );
+  await User.updateMany(
+    { following: userId },
+    { $pull: { following: userId } },
+  );
+
+  await User.updateMany(
+    { savedPosts: { $in: posts.map((p) => p._id) } },
+    { $pull: { savedPosts: { $in: posts.map((p) => p._id) } } },
+  );
+
+  await User.findByIdAndDelete(userId);
 
   res.cookie("token", "loggedout", {
     expires: new Date(Date.now() + 10 * 1000),
@@ -154,5 +179,5 @@ module.exports = {
   suggestedUsers,
   toggleFollow,
   deleteUser,
-  searchUsers
+  searchUsers,
 };
